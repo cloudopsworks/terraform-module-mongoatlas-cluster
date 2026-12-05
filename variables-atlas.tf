@@ -14,7 +14,7 @@ variable "region" {
 }
 
 variable "cloud_provider" {
-  description = "Default cloud provider for Atlas backup export bucket and copy settings. Valid values: 'AWS', 'GCP', 'AZURE'. Can be overridden per-resource in settings."
+  description = "Compatibility input. Backup export and copy use their nested cloud_provider, then settings.cloud_provider, and fall back to AWS when neither is set."
   type        = string
   default     = "AWS"
 }
@@ -47,7 +47,7 @@ variable "project_name" {
 # Variable entries as YAML
 # settings:
 #   cluster_type: "REPLICASET"         # (Optional) Cluster type: REPLICASET | SHARDED | GEOSHARDED. Default: "REPLICASET"
-#   major_version: 7.0                 # (Optional) MongoDB major version. Default: null (uses Atlas default)
+#   major_version: "7.0"                 # (Optional) MongoDB major version. Default: null (uses Atlas default)
 #   termination_protection: true       # (Optional) Enable termination protection. Default: null
 #   version_release: "LTS"             # (Optional) Release cadence: LTS | CONTINUOUS. Default: "LTS"
 #   encryption_at_rest_enabled: false  # (Optional) Enable encryption at rest. Default: false
@@ -60,11 +60,11 @@ variable "project_name" {
 #     enabled: true | false            # (Optional) Create an Atlas admin user. Default: false
 #     username: "my-admin"             # (Optional) Username for the admin user. Default: auto-generated from name
 #     auth_database: "admin"           # (Optional) Authentication database. Default: "admin"
-#     use_external_rotation: false     # (Optional) When true, an external rotation manager handles the password. Default: false
-#     rotation_lambda_name: ""         # (Optional) External rotator identifier (e.g. Lambda name for AWS). Required when use_external_rotation is true.
-#     rotation_period: 90              # (Optional) Password rotation period in days. Default: 90
-#     rotation_duration: "1h"          # (Optional) Duration for external rotator execution. Default: "1h"
-#     password_rotation_period: 90     # (Optional) time_rotating period in days for Terraform-managed rotation. Default: 90
+#     use_external_rotation: false  # Legacy input; the module does not read this flag.
+#     rotation_lambda_name: ""  # (Optional) Nonempty disables Terraform-managed password rotation; configure any external rotator independently. Default: "".
+#     rotation_period: 90  # Legacy field consumed by the AWS wrapper only; this module does not use it.
+#     rotation_duration: "1h"  # Legacy field consumed by the AWS wrapper only; this module does not use it.
+#     password_rotation_period: 90  # (Optional) Terraform-managed rotation in days when rotation_lambda_name is empty. Default: 90.
 #   advanced:
 #     default_write_concern: "majority" | "majorityAndTagSet" | "majorityAndTagSetAny" | "majorityAndTagSetAnyRemote" | "majorityAndTagSetAnyLocal" | "majorityAndTagSetAnyRemoteLocal" (optional, default null)
 #     javascript: true | false (optional, default false)
@@ -75,14 +75,14 @@ variable "project_name" {
 #     bi:
 #       sample_size: 1000 (optional, default null)
 #       refresh_interval: 60 (in seconds optional, default null)
-#     transaction_lifetime: 30 (in minutes optional, default null)
+#     transaction_lifetime: 30  # (Optional) In seconds. Default: null
 #   backup:
 #     enabled: true | false (optional, default false)
 #     hour_of_day: 0-23 (optional, default 0)
 #     minute_of_hour: 0-59 (optional, default 0)
 #     restore_window_days: 1 (optional, default 1)
 #     auto_export: true | false (optional, default false)
-#     export_prefix: string (optional, default null)
+#     export_prefix: false  # (Optional) Use organization and project names in export paths. Default: null.
 #     hourly:
 #       interval: number (default: 1)
 #       retention_unit: string (default: "days")
@@ -103,18 +103,23 @@ variable "project_name" {
 #       interval: number (default: 1)
 #       retention_unit: string (default: "years")
 #       retention_value: number (default: 2)
+#     # Opt in only when needed: a nonempty export block registers a destination even when backups are disabled.
+#     # Enable backups and auto_export to schedule automatic exports.
+#     # Set the export cloud explicitly or fall back to settings.cloud_provider, then AWS.
 #     export:
-#       cloud_provider: "AWS" | "GCP" | "AZURE"  # (Optional) Override cloud provider for this export bucket. Default: settings.cloud_provider
-#       frecuency_type: "HOURLY" | "DAILY" | "WEEKLY" | "MONTHLY" | "YEARLY" (optional, default daily)
-#       bucket_name: string              # (Required for AWS) S3 bucket name
-#       iam_role_id: string              # (Required for AWS) IAM role ID (assumed role) for bucket access
-#       service_url: string              # (Required for GCP/AZURE) Service URL for the export bucket
-#       role_id: string                  # (Required for GCP/AZURE) Role ID for bucket access
+#       cloud_provider: "AWS"
+#       bucket_name: "my-s3-bucket"  # Required for any destination; AWS expects the S3 bucket name.
+#       iam_role_id: "atlas-aws-role-id"  # Atlas Cloud Provider Access role for AWS.
+#     # For Azure export instead, use the container name, role_id and Azure Blob account service_url.
+#       frequency_type: "weekly"  # weekly, monthly, yearly, or daily with Atlas Support. Module default: "daily".
+#     # service_url is Azure Blob only, not a gs:// URL. Verify other destinations against your Atlas provider version.
+#     # Opt in only when needed. Enable backups and use a listed backup frequency and a distinct valid Atlas region.
+#     # Set the copy cloud explicitly or fall back to settings.cloud_provider, then AWS.
 #     copy:
-#       cloud_provider: "AWS" | "GCP" | "AZURE"  # (Optional) Override cloud provider for copy settings. Default: settings.cloud_provider
-#       frequencies: []
-#       region_name: "US_EAST_1" (optional, default region from deployment)
-#       copy_oplogs: true | false (optional, default false)
+#       cloud_provider: "AWS"
+#       frequencies: ["DAILY"]
+#       region_name: "US_EAST_2"  # Atlas region name, not the cloud-native name.
+#       copy_oplogs: false
 #   global:
 #     zone_name: "zone-1"          # (Optional) Zone name for the primary replication spec (used in GEOSHARDED clusters). Default: null
 #   regions:                        # (Optional) List of region_configs for the primary replication spec (first shard).
