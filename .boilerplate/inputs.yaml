@@ -1,140 +1,176 @@
-# Module configuration for MongoDB Atlas Cluster
+##
+# (c) 2021-2026
+#     Cloud Ops Works LLC - https://cloudops.works/
+#     Find us on:
+#       GitHub: https://github.com/cloudopsworks
+#       WebSite: https://cloudops.works
+#     Distributed Under Apache v2.0 License
+#
+
+## Module inputs
+# This file supplies the unit-specific values used by terragrunt.hcl.
+# Terragrunt injects is_hub, org, spoke_def and extra_tags separately.
+# Uncomment only the settings you need.
+# Keep Atlas credentials out of this file. The generated Atlas provider reads the AWS Secrets Manager configuration
+# from mongodb_atlas.secrets in global-inputs.yaml and uses the ambient AWS credentials to access it.
+#
+
+## Module configuration for MongoDB Atlas Cluster
 # This file is the per-deployment configuration loaded by terragrunt.hcl as local.local_vars
+#
 
-# Required variables
-# project_id: ""  # (Required) The ID of the MongoDB Atlas project where the cluster will be created
-# name: ""        # (Required) Name of the MongoDB cluster
+## Cluster identity
+#
+# project_id: ""  # (Optional) Atlas project ID. Default: "". Set project_id or project_name.
+# name: ""  # (Optional) Explicit Atlas cluster name. Default: "" (generate the name).
 
-# Optional variables
+## Region and other options
+#
 # region: ""  # (Optional) Cloud provider region where the module is deployed. Used to compute Atlas region name (e.g., 'us-east-1' → 'US_EAST_1'). Required when using backup copy settings or when no explicit region is set in settings.regions. Default: ""
-# cloud_provider: "AWS"  # (Optional) Default cloud provider for Atlas backup export bucket and copy settings. Valid values: 'AWS', 'GCP', 'AZURE'. Can be overridden per-resource in settings. Default: "AWS"
-# name_prefix: ""  # (Optional) Prefix for the name of the resources. Default: ""
-# project_name: ""  # (Optional) The name of the project where the cluster will be created. Default: ""
+# cloud_provider: "AWS"  # (Optional) Legacy input; backup destinations use the nested settings below instead.
+name_prefix: ""  # (Optional) Prefix used for generated names. Default: ""; keeps this YAML a mapping.
+# project_name: ""  # (Optional) Look up the project by name when project_id is empty. Default: "".
 
 # settings:  # (Optional) Module settings object. All nested attributes are optional unless specified otherwise. Default: {}
-#   # Cluster configuration
-#   cluster_type: "REPLICASET"  # (Optional) Cluster type. Valid values: REPLICASET | SHARDED | GEOSHARDED. Default: "REPLICASET"
-#   major_version: 7.0  # (Optional) MongoDB major version. Default: null (uses Atlas default)
-#   termination_protection: true  # (Optional) Enable termination protection. Default: null
-#   version_release: "LTS"  # (Optional) Release cadence. Valid values: LTS | CONTINUOUS. Default: "LTS"
-#   encryption_at_rest_enabled: false  # (Optional) Enable encryption at rest. Default: false
-#   encryption_at_rest_provider: "AWS"  # (Optional) Provider for encryption at rest. Valid values: AWS | GCP | AZURE. Default: "AWS"
-#   cloud_provider: "AWS"  # (Optional) Default cloud provider for backup export/copy. Valid values: AWS | GCP | AZURE. Default: "AWS"
 #
-#   # BI Connector configuration
-#   bi_connector:
-#     enabled: false  # (Optional) Enable BI Connector. Default: false
-#     read_preference: "secondary"  # (Optional) Read preference for BI Connector. Valid values: primary | secondary | primaryPreferred | secondaryPreferred | nearest. Default: "secondary"
+## Cluster configuration
 #
-#   # Admin user configuration
-#   admin_user:
-#     enabled: false  # (Optional) Create an Atlas admin user. Default: false
-#     username: ""  # (Optional) Username for the admin user. Default: auto-generated from name
-#     auth_database: "admin"  # (Optional) Authentication database. Default: "admin"
-#     use_external_rotation: false  # (Optional) When true, an external rotation manager handles the password. Default: false
-#     rotation_lambda_name: ""  # (Optional) External rotator identifier (e.g., Lambda name for AWS). Required when use_external_rotation is true.
-#     rotation_period: 90  # (Optional) Password rotation period in days. Default: 90
-#     rotation_duration: "1h"  # (Optional) Duration for external rotator execution. Default: "1h"
-#     password_rotation_period: 90  # (Optional) time_rotating period in days for Terraform-managed rotation. Default: 90
+  # cluster_type: "REPLICASET"  # (Optional) Cluster type. Valid values: REPLICASET | SHARDED | GEOSHARDED. Default: "REPLICASET"
+  # major_version: "7.0"  # (Optional) MongoDB major version. Default: null (uses Atlas default)
+  # termination_protection: true  # (Optional) Enable termination protection. Default: null
+  # version_release: "LTS"  # (Optional) Release cadence. Valid values: LTS | CONTINUOUS. Default: "LTS"
+  # encryption_at_rest_enabled: false  # (Optional) Enable encryption at rest. Default: false
+  # encryption_at_rest_provider: "AWS"  # (Optional) Provider for encryption at rest. Valid values: AWS | GCP | AZURE. Default: "AWS"
+  # cloud_provider: "AWS"  # (Optional) Default cloud provider for backup export/copy. Valid values: AWS | GCP | AZURE. Default: "AWS"
+
+## BI Connector configuration
 #
-#   # Advanced database settings
-#   advanced:
-#     default_write_concern: ""  # (Optional) Write concern. Valid values: majority | majorityAndTagSet | majorityAndTagSetAny | majorityAndTagSetAnyRemote | majorityAndTagSetAnyLocal | majorityAndTagSetAnyRemoteLocal. Default: null
-#     javascript: false  # (Optional) Enable JavaScript execution on server. Default: null
-#     tls_protocol: ""  # (Optional) TLS protocol version. Valid values: TLS1_0 | TLS1_1 | TLS1_2 | TLS1_3. Default: null
-#     no_table_scan: false  # (Optional) Disable table scans. Default: null
-#     oplog_size: 50  # (Optional) Oplog size in MB. Default: null
-#     oplog_retention: 30  # (Optional) Oplog retention in hours. Default: null
-#     bi:
-#       sample_size: 1000  # (Optional) BI Connector sample size. Default: null
-#       refresh_interval: 60  # (Optional) BI Connector refresh interval in seconds. Default: null
-#     transaction_lifetime: 30  # (Optional) Transaction lifetime in minutes. Default: null
+  # bi_connector:
+    # enabled: false  # (Optional) Enable BI Connector. Default: false
+    # read_preference: "secondary"  # (Optional) Read preference for BI Connector. Valid values: primary | secondary | primaryPreferred | secondaryPreferred | nearest. Default: "secondary"
+
+## Admin user configuration
 #
-#   # Backup configuration
-#   backup:
-#     enabled: false  # (Optional) Enable cloud backup. Default: false
-#     hour_of_day: 0  # (Optional) Backup hour (0-23). Default: 0
-#     minute_of_hour: 0  # (Optional) Backup minute (0-59). Default: 0
-#     restore_window_days: 1  # (Optional) Restore window in days. Default: 1
-#     auto_export: false  # (Optional) Enable automatic export. Default: null
-#     export_prefix: ""  # (Optional) Use org and group names as export prefix. Default: null
-#     hourly:
-#       interval: 1  # (Optional) Frequency in hours. Valid values: 1, 2, 4, 6, 8, 12. Default: 1
-#       retention_unit: "days"  # (Optional) Retention unit. Default: "days"
-#       retention_value: 1  # (Optional) Retention value. Default: 1
-#     daily:
-#       interval: 1  # (Optional) Frequency (must be 1). Default: 1
-#       retention_unit: "days"  # (Optional) Retention unit. Default: "days"
-#       retention_value: 7  # (Optional) Retention value. Default: 7
-#     weekly:
-#       interval: 1  # (Optional) Day of week (1=Sunday … 7=Saturday). Default: 1
-#       retention_unit: "weeks"  # (Optional) Retention unit. Default: "weeks"
-#       retention_value: 4  # (Optional) Retention value. Default: 4
-#     monthly:
-#       interval: 1  # (Optional) Day of month (1-28). Default: 1
-#       retention_unit: "months"  # (Optional) Retention unit. Default: "months"
-#       retention_value: 12  # (Optional) Retention value. Default: 12
-#     yearly:
-#       interval: 1  # (Optional) Month of year (1-12). Default: 1
-#       retention_unit: "years"  # (Optional) Retention unit. Default: "years"
-#       retention_value: 2  # (Optional) Retention value. Default: 2
-#     export:
-#       cloud_provider: "AWS"  # (Optional) Override cloud provider for this export bucket. Valid values: AWS | GCP | AZURE. Default: settings.cloud_provider
-#       frequency_type: "daily"  # (Optional) Export frequency. Valid values: HOURLY | DAILY | WEEKLY | MONTHLY | YEARLY. Default: "daily"
-#       bucket_name: ""  # (Required for AWS) S3 bucket name
-#       iam_role_id: ""  # (Required for AWS) IAM role ID (assumed role) for bucket access
-#       service_url: ""  # (Required for GCP/AZURE) Service URL for the export bucket
-#       role_id: ""  # (Required for GCP/AZURE) Role ID for bucket access
-#     copy:
-#       cloud_provider: "AWS"  # (Optional) Override cloud provider for copy settings. Valid values: AWS | GCP | AZURE. Default: settings.cloud_provider
-#       frequencies: []  # (Optional) Frequencies to copy. Default: []
-#       region_name: ""  # (Optional) Target region for copy. Default: computed from var.region
-#       copy_oplogs: false  # (Optional) Copy oplogs. Default: false
+  # admin_user:
+    # enabled: false  # (Optional) Create an Atlas admin user. Default: false
+    # username: ""  # (Optional) Username for the admin user. Default: auto-generated from name
+    # auth_database: "admin"  # (Optional) Authentication database. Default: "admin"
+    # use_external_rotation: false  # Legacy flag; it does not control rotation.
+    # rotation_lambda_name: ""  # Keep empty for Terraform timed rotation. A nonempty value disables the timer; this core module does not create Lambda rotation.
+    # rotation_period: 90  # AWS wrapper Lambda option, not used by this module.
+    # rotation_duration: "1h"  # AWS wrapper Lambda option, not used by this module.
+    # password_rotation_period: 90  # (Optional) time_rotating period in days for Terraform-managed rotation. Default: 90
+
+## Advanced database settings
 #
-#   # Global cluster configuration
-#   global:
-#     zone_name: ""  # (Optional) Zone name for global clusters. Default: null
-#     zone_id: ""  # (Optional) Zone ID for global clusters. Default: null
+  # advanced:
+    # default_write_concern: ""  # (Optional) Write concern. Valid values: majority | majorityAndTagSet | majorityAndTagSetAny | majorityAndTagSetAnyRemote | majorityAndTagSetAnyLocal | majorityAndTagSetAnyRemoteLocal. Default: null
+    # javascript: false  # (Optional) Enable JavaScript execution on server. Default: null
+    # tls_protocol: ""  # (Optional) TLS protocol version. Valid values: TLS1_0 | TLS1_1 | TLS1_2 | TLS1_3. Default: null
+    # no_table_scan: false  # (Optional) Disable table scans. Default: null
+    # oplog_size: 50  # (Optional) Oplog size in MB. Default: null
+    # oplog_retention: 30  # (Optional) Oplog retention in hours. Default: null
+    # bi:
+      # sample_size: 1000  # (Optional) BI Connector sample size. Default: null
+      # refresh_interval: 60  # (Optional) BI Connector refresh interval in seconds. Default: null
+    # transaction_lifetime: 30  # (Optional) Transaction lifetime in seconds. Default: null
+
+## Backup configuration
 #
-#   # Region configuration (list of region objects)
-#   regions:
-#     - backing_provider: "AWS"  # (Optional) Backing cloud provider. Valid values: AWS | GCP | AZURE. Default: null
-#       provider: "TENANT"  # (Optional) Provider type. Valid values: TENANT | SHARED | PUBLIC. Default: "TENANT"
-#       region: ""  # (Optional) Atlas region name. Default: computed from var.region (e.g., 'us-east-1' → 'US_EAST_1')
-#       priority: 7  # (Optional) Electable node priority (1-7). Default: 7
-#       electable:
-#         size: "M2"  # (Optional) Instance size. Default: "M2"
-#         count: 3  # (Optional) Node count. Default: null
-#         iops: 0  # (Optional) IOPS (AWS only). Default: null
-#         volume_type: ""  # (Optional) EBS volume type (AWS only). Default: null
-#         volume_size: 0  # (Optional) Disk size in GB. Default: null
-#       analytics:
-#         size: "M2"  # (Optional) Instance size. Default: "M2"
-#         count: 0  # (Optional) Node count. Default: null
-#         iops: 0  # (Optional) IOPS (AWS only). Default: null
-#         volume_type: ""  # (Optional) EBS volume type (AWS only). Default: null
-#         volume_size: 0  # (Optional) Disk size in GB. Default: null
-#       read_only:
-#         size: "M2"  # (Optional) Instance size. Default: "M2"
-#         count: 0  # (Optional) Node count. Default: null
-#         iops: 0  # (Optional) IOPS (AWS only). Default: null
-#         volume_type: ""  # (Optional) EBS volume type (AWS only). Default: null
-#         volume_size: 0  # (Optional) Disk size in GB. Default: null
-#       auto_scaling:
-#         disk: false  # (Optional) Enable disk auto-scaling. Default: false
-#         compute: false  # (Optional) Enable compute auto-scaling. Default: false
-#         max_size: ""  # (Optional) Maximum instance size. Default: null
-#         min_size: ""  # (Optional) Minimum instance size. Default: null
-#         scale_down: false  # (Optional) Enable scale-down. Default: false
-#         analytics:
-#           disk: false  # (Optional) Enable analytics disk auto-scaling. Default: false
-#           compute: false  # (Optional) Enable analytics compute auto-scaling. Default: false
-#           max_size: ""  # (Optional) Maximum analytics instance size. Default: null
-#           min_size: ""  # (Optional) Minimum analytics instance size. Default: null
-#           scale_down: false  # (Optional) Enable analytics scale-down. Default: false
+  # backup:
+    # enabled: false  # (Optional) Enable cloud backup. Default: false
+    # hour_of_day: 0  # (Optional) Backup hour (0-23). Default: 0
+    # minute_of_hour: 0  # (Optional) Backup minute (0-59). Default: 0
+    # restore_window_days: 1  # (Optional) Restore window in days. Default: 1
+    # auto_export: false  # (Optional) Enable automatic export. Default: null
+    # export_prefix: false  # (Optional) Boolean: use organization and project names instead of IDs in export prefixes. Default: null.
+    # hourly:
+      # interval: 1  # (Optional) Frequency in hours. Valid values: 1, 2, 4, 6, 8, 12. Default: 1
+      # retention_unit: "days"  # (Optional) Retention unit. Default: "days"
+      # retention_value: 1  # (Optional) Retention value. Default: 1
+    # daily:
+      # interval: 1  # (Optional) Frequency (must be 1). Default: 1
+      # retention_unit: "days"  # (Optional) Retention unit. Default: "days"
+      # retention_value: 7  # (Optional) Retention value. Default: 7
+    # weekly:
+      # interval: 1  # (Optional) Day of week (1=Monday … 7=Sunday). Default: 1
+      # retention_unit: "weeks"  # (Optional) Retention unit. Default: "weeks"
+      # retention_value: 4  # (Optional) Retention value. Default: 4
+    # monthly:
+      # interval: 1  # (Optional) Day of month (1-28). Default: 1
+      # retention_unit: "months"  # (Optional) Retention unit. Default: "months"
+      # retention_value: 12  # (Optional) Retention value. Default: 12
+    # yearly:
+      # interval: 1  # (Optional) Month of year (1-12). Default: 1
+      # retention_unit: "years"  # (Optional) Retention unit. Default: "years"
+      # retention_value: 2  # (Optional) Retention value. Default: 2
+    ## Optional backup export. A nonempty block registers a destination even if backup.enabled is false.
+    # Set each required value and enable backups and auto_export to schedule automatic exports.
+    # The child uses settings.cloud_provider or AWS if export.cloud_provider is omitted.
+    # For destination support and required fields, check the installed MongoDB Atlas provider version.
+    # See https://registry.terraform.io/providers/mongodb/mongodbatlas/2.1.0/docs/resources/cloud_backup_snapshot_export_bucket
+    # export:
+      # cloud_provider: "AWS"
+      # bucket_name: "my-s3-bucket"  # Required for any destination; AWS expects the S3 bucket name.
+      # iam_role_id: "atlas-aws-role-id"  # Atlas Cloud Provider Access role ID (AWS).
+      # For Azure instead, use the container name as bucket_name, plus role_id and the Azure Blob account service_url.
+      # service_url is for Azure Blob only; do not use a gs:// URL. Verify non-AWS/Azure support with your provider version.
+      # frequency_type: "weekly"  # weekly, monthly, or yearly; daily requires Atlas Support and is the module fallback.
+    ## Cross-region backup copy (opt-in). Enable backups and specify a nonempty frequency list and a distinct Atlas region.
+    # Set the provider explicitly; otherwise the child uses settings.cloud_provider or AWS.
+    # copy:
+      # cloud_provider: "AWS"
+      # frequencies: ["DAILY"]  # Match a frequency in your enabled backup schedule.
+      # region_name: "US_EAST_2"  # Use the Atlas region name, not the cloud-native name.
+      # copy_oplogs: false
+
+## Global cluster configuration
 #
-#   # HOOP configuration
-#   hoop:
-#     enabled: false  # (Optional) Enable HOOP integration. Default: false
-#     agent: ""  # (Optional) HOOP agent name. Default: null
-#     tags: []  # (Optional) HOOP tags. Default: []
+  # global:
+    # zone_name: ""  # (Optional) Zone name for global clusters. Default: null
+    # zone_id: ""  # (Optional) Zone ID for global clusters. Default: null
+
+## Region configuration (list of region objects)
+#
+  # regions:
+    # - backing_provider: "AWS"  # (Optional) Backing cloud provider. Valid values: AWS | GCP | AZURE. Default: null
+      # provider: "TENANT"  # Cloud values include AWS, AZURE and GCP. TENANT or FLEX require a supported tier and provider version. Default: "TENANT".
+      # region: ""  # (Optional) Atlas region name. Default: computed from var.region (e.g., 'us-east-1' → 'US_EAST_1')
+      # priority: 7  # (Optional) Electable node priority (1-7). Default: 7
+      # electable:
+        # size: "M2"  # (Optional) Instance size. Default: "M2"
+        # count: 3  # (Optional) Node count. Default: null
+        # iops: 0  # (Optional) IOPS (AWS only). Default: null
+        # volume_type: ""  # (Optional) EBS volume type (AWS only). Default: null
+        # disk_size: null  # (Optional) Disk size in GB. Default: null
+      # analytics:
+        # size: "M2"  # (Optional) Instance size. Default: "M2"
+        # count: 0  # (Optional) Node count. Default: null
+        # iops: 0  # (Optional) IOPS (AWS only). Default: null
+        # volume_type: ""  # (Optional) EBS volume type (AWS only). Default: null
+        # disk_size: null  # (Optional) Disk size in GB. Default: null
+      # read_only:
+        # size: "M2"  # (Optional) Instance size. Default: "M2"
+        # count: 0  # (Optional) Node count. Default: null
+        # iops: 0  # (Optional) IOPS (AWS only). Default: null
+        # volume_type: ""  # (Optional) EBS volume type (AWS only). Default: null
+        # disk_size: null  # (Optional) Disk size in GB. Default: null
+      # auto_scaling:
+        # disk: false  # (Optional) Enable disk auto-scaling. Default: false
+        # compute: false  # (Optional) Enable compute auto-scaling. Default: false
+        # max_size: ""  # (Optional) Maximum instance size. Default: null
+        # min_size: ""  # (Optional) Minimum instance size. Default: null
+        # scale_down: false  # (Optional) Enable scale-down. Default: false
+        # analytics:
+          # disk: false  # (Optional) Enable analytics disk auto-scaling. Default: false
+          # compute: false  # (Optional) Enable analytics compute auto-scaling. Default: false
+          # max_size: ""  # (Optional) Maximum analytics instance size. Default: null
+          # min_size: ""  # (Optional) Minimum analytics instance size. Default: null
+          # scale_down: false  # (Optional) Enable analytics scale-down. Default: false
+
+## HOOP configuration
+#
+  # hoop:
+    # enabled: false  # (Optional) Enable HOOP integration. Default: false
+    # agent: ""  # (Optional) HOOP agent name. Default: null
+    # tags: []  # (Optional) HOOP tags. Default: []
