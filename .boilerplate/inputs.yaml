@@ -95,11 +95,13 @@ name_prefix: ""  # (Optional) Prefix used for generated names. Default: ""; keep
       # interval: 1  # (Optional) Month of year (1-12). Default: 1
       # retention_unit: "years"  # (Optional) Retention unit. Default: "years"
       # retention_value: 2  # (Optional) Retention value. Default: 2
+    #
     ## Optional backup export. A nonempty block registers a destination even if backup.enabled is false.
     # Set each required value and enable backups and auto_export to schedule automatic exports.
     # The child uses settings.cloud_provider or AWS if export.cloud_provider is omitted.
     # For destination support and required fields, check the installed MongoDB Atlas provider version.
     # See https://registry.terraform.io/providers/mongodb/mongodbatlas/2.1.0/docs/resources/cloud_backup_snapshot_export_bucket
+    #
     # export:
       # cloud_provider: "AWS"
       # bucket_name: "my-s3-bucket"  # Required for any destination; AWS expects the S3 bucket name.
@@ -107,8 +109,10 @@ name_prefix: ""  # (Optional) Prefix used for generated names. Default: ""; keep
       # For Azure instead, use the container name as bucket_name, plus role_id and the Azure Blob account service_url.
       # service_url is for Azure Blob only; do not use a gs:// URL. Verify non-AWS/Azure support with your provider version.
       # frequency_type: "weekly"  # weekly, monthly, or yearly; daily requires Atlas Support and is the module fallback.
+    #
     ## Cross-region backup copy (opt-in). Enable backups and specify a nonempty frequency list and a distinct Atlas region.
     # Set the provider explicitly; otherwise the child uses settings.cloud_provider or AWS.
+    #
     # copy:
       # cloud_provider: "AWS"
       # frequencies: ["DAILY"]  # Match a frequency in your enabled backup schedule.
